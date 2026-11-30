@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LES-kort</title>
+<style>
+:root{color-scheme:light;--ink:#18212b;--muted:#667085;--accent:#006d77;--bg:#f4f1ea;--card:#fff}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);padding:24px}
+main{width:min(680px,100%);background:var(--card);border-radius:22px;padding:40px 30px;box-shadow:0 14px 45px rgba(0,0,0,.10);text-align:center}
+.badge{display:inline-block;padding:8px 15px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;letter-spacing:.08em;font-size:.82rem}
+h1{font-size:clamp(1.55rem,5vw,2.5rem);line-height:1.18;margin:28px auto 20px;max-width:22ch}
+p{color:var(--muted);font-size:1rem;margin:0}.error{color:#9b1c1c} code{font-size:.9em}
+</style>
+</head>
+<body><main><div class="badge">LES</div><h1 id="text">Laster kort …</h1><p id="hint">Plasser kortet på tidslinjen. Snu kortet for å avsløre årstallet.</p></main>
+<script src="events.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+const id=(params.get('kort')||'').toUpperCase();
+const el=document.getElementById('text'), hint=document.getElementById('hint');
+if(EVENTS[id]){el.textContent=EVENTS[id].text;document.title='LES';}
+else{el.textContent='Kortet ble ikke funnet';el.className='error';hint.innerHTML='Kontroller at adressen inneholder for eksempel <code>?kort=H001</code>.';}
+</script></body></html>
