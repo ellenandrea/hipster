@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spillskanner</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--ink:#17212b;--muted:#667085;--teal:#006d77;--bg:#f4f1ea;--card:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);padding:18px}main{max-width:680px;margin:auto}.card{background:var(--card);border-radius:22px;padding:24px;box-shadow:0 12px 35px rgba(0,0,0,.09)}h1{margin:0 0 6px;font-size:1.6rem}.sub{color:var(--muted)}.badge{display:inline-block;background:var(--teal);color:white;font-weight:800;border-radius:999px;padding:7px 13px;letter-spacing:.08em}#reader{margin-top:18px;overflow:hidden;border-radius:18px}#result{display:none;margin-top:18px;text-align:center;padding:26px 14px;border-top:1px solid #e5e7eb}#result h2{font-size:clamp(1.5rem,6vw,2.4rem);line-height:1.18;margin:18px auto;max-width:22ch}button,a.btn{display:block;border:0;border-radius:14px;padding:14px 18px;font-size:1rem;font-weight:750;background:var(--teal);color:#fff;width:100%;text-align:center;text-decoration:none;margin-top:12px}.secondary{background:#e7f1f2;color:#004e55}#status{font-size:.9rem;color:var(--muted);margin-top:12px;text-align:center}
+</style>
+</head>
+<body><main><div class="card"><span class="badge">SCAN</span><h1>Spillskanner</h1><p class="sub">Skann et LES- eller LYTT-kort.</p><button id="start">Start kamera</button><div id="reader"></div><div id="status"></div><div id="result"><span class="badge" id="kind"></span><h2 id="resultText"></h2><a id="spotify" class="btn" style="display:none" href="#">Åpne Spotify</a><button class="secondary" id="again">Skann neste kort</button></div></div></main>
+<script src="events.js"></script>
+<script>
+const MUSIC={
+  M001:{spotify:'https://open.spotify.com/track/5BON6UHGmpYXyxT7FEAh9r?si=1e8d57cf55fa41fa'},
+  M002:{spotify:'https://open.spotify.com/track/7DD7eSuYSC5xk2ArU62esN?si=214950616f8a43f6'},
+  M003:{spotify:'https://open.spotify.com/track/5FKkbyGm42hw1y08l2knlO?si=6835f4312fdf48f1'},
+  M004:{spotify:'https://open.spotify.com/track/234OatJElN7VHiznWuEuAx?si=a3fb3a190ece4406'},
+  M005:{spotify:'https://open.spotify.com/track/50xwQXPtfNZFKFeZ0XePWc?si=0704f5fb46df4424'},
+  M006:{spotify:'https://open.spotify.com/track/1DzKS1j1XiKJ5HN9bnFGO0?si=59dff6734c004485'},
+  M007:{spotify:'https://open.spotify.com/track/1J7wMZrvCtWZlXBdMM25Ce?si=54a0518465bd4534'},
+  M008:{spotify:'https://open.spotify.com/track/4Y4Gd3ty8uut6Qw43c7yJc?si=9152f478af1c469c'},
+  M009:{spotify:'https://open.spotify.com/track/6PHf8qq1n8mWplJ9nEZ9ED?si=7f7fbc86e9ca439d'},
+  M010:{spotify:'https://open.spotify.com/track/5M330VM7N8gPrYfia5nf25?si=c4f1b078c9494486'}
+};
+let scanner=null,running=false,locked=false;
+function idFromScan(s){
+  try { const u=new URL(s); return (u.searchParams.get('kort')||'').toUpperCase(); }
+  catch(e) { return (s.match(/[HM]\d{3}/i)||[''])[0].toUpperCase(); }
+}
+async function stop(){if(scanner&&running){running=false;try{await scanner.stop()}catch(e){}}}
+async function start(){
+  locked=false;
+  document.getElementById('result').style.display='none';
+  document.getElementById('spotify').style.display='none';
+  document.getElementById('reader').style.display='block';
+  document.getElementById('start').style.display='none';
+  document.getElementById('status').textContent='Tillat kameratilgang hvis iPhone spør.';
+  if(!scanner) scanner=new Html5Qrcode('reader');
+  if(running) return;
+  running=true;
+  try{
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},async decoded=>{
+      if(locked) return;
+      const id=idFromScan(decoded);
+      if(EVENTS[id]){
+        locked=true; await stop();
+        document.getElementById('reader').style.display='none';
+        document.getElementById('kind').textContent='LES';
+        document.getElementById('resultText').textContent=EVENTS[id].text;
+        document.getElementById('result').style.display='block';
+        document.getElementById('status').textContent='';
+      } else if(MUSIC[id]){
+        locked=true; await stop();
+        document.getElementById('reader').style.display='none';
+        document.getElementById('kind').textContent='LYTT';
+        document.getElementById('resultText').textContent='Musikkort klart';
+        const a=document.getElementById('spotify');
+        a.href=MUSIC[id].spotify;
+        a.style.display='block';
+        document.getElementById('result').style.display='block';
+        document.getElementById('status').textContent='';
+      } else {
+        document.getElementById('status').textContent='Kort-ID-en finnes ikke i testen: '+id;
+      }
+    },()=>{});
+  }catch(e){running=false;document.getElementById('start').style.display='block';document.getElementById('status').textContent='Kamera kunne ikke startes: '+e;}
+}
+document.getElementById('start').onclick=start;
+document.getElementById('again').onclick=start;
+</script></body></html>
