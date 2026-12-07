@@ -1,2 +1,2 @@
-# tidslinjespill
+# Hipster
 Ellen-Andreas supergøye tidslinjespill
